@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MicSpeakerTester</AssemblyName>
+    <RootNamespace>MicSpeakerTester</RootNamespace>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>Mic &amp; Speaker Tester</Product>
+    <Description>Tests speakers with a tone and the microphone with a level meter. Nothing is saved unless you ask.</Description>
+  </PropertyGroup>
+  <Import Project="..\shared\Utility.props" />
+</Project>
