@@ -40,20 +40,23 @@ namespace MicSpeakerTester.UI
         private int _captured;
         private bool _hasOutput, _hasInput;
 
-        public MainForm() : base(AppName, "Check your speakers with a test tone and your microphone with a live meter.", 560)
+        public MainForm() : base(AppName, "Check your speakers with a test tone and your microphone with a live meter.", 560, true, false)
         {
+            _status = NewStatusPanel();
+            _status.Margin = new Padding(0, 0, 0, S(4));
+            Root.Controls.Add(_status);
             Root.Controls.Add(FieldLabel("Speakers or headphones"));
             _outputs = Combo("Output device");
             Root.Controls.Add(_outputs);
 
             var tone = Row();
             tone.Controls.Add(Caption("Tone (Hz)"));
-            _frequency = new NumericUpDown
+            _frequency = Spinner(new NumericUpDown
             {
                 Minimum = 50, Maximum = 12000, Value = 440, Increment = 10, Width = S(80),
                 BackColor = Theme.InputBackground, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle,
                 Margin = new Padding(0, S(6), S(20), 0), AccessibleName = "Tone frequency in hertz",
-            };
+            });
             tone.Controls.Add(_frequency);
             tone.Controls.Add(Caption("Volume"));
             _volume = new TrackBar
@@ -70,7 +73,7 @@ namespace MicSpeakerTester.UI
             var play = Row();
             _left = SecondaryButton("Play left", 104);
             _right = SecondaryButton("Play right", 104);
-            _both = PrimaryButton("Play both", 104);
+            _both = SecondaryButton("Play both", 104);
             _stop = SecondaryButton("Stop", 80);
             foreach (var b in new[] { _left, _right, _both, _stop })
             {
@@ -106,13 +109,10 @@ namespace MicSpeakerTester.UI
             _wave = new Waveform(Theme) { Size = new Size(ContentWidth, S(70)), Margin = Padding.Empty };
             Root.Controls.Add(_wave);
 
-            _status = NewStatusPanel();
-            Root.Controls.Add(_status);
-
             _privacy = SecondaryButton("Microphone privacy settings", 210);
             _refresh = SecondaryButton("Refresh devices", 130);
             var close = SecondaryButton("Close");
-            Root.Controls.Add(ButtonRow(close, _refresh, _privacy));
+            Root.Controls.Add(ActionRow(new[] { _privacy, _refresh }, close));
             Root.Controls.Add(FooterLabel(
                 "Version " + Version + "  \u00B7  The microphone is only used after you select a button. Recordings stay in memory " +
                 "unless you save one. Nothing is sent over the internet."));
@@ -138,11 +138,12 @@ namespace MicSpeakerTester.UI
             _indicator.Text = "\u25CB  Microphone off";
             _indicator.ForeColor = Theme.MutedText;
             UpdateButtons();
+            FinishLayout();
         }
 
         private ComboBox Combo(string name) => new ComboBox
         {
-            DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, Width = ContentWidth,
+            DropDownStyle = ComboBoxStyle.DropDownList, Width = ContentWidth,
             BackColor = Theme.InputBackground, ForeColor = Theme.Text, Margin = new Padding(0, 0, 0, S(8)), AccessibleName = name,
         };
 
